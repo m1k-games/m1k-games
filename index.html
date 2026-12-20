@@ -1,0 +1,134 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M1K GAMES</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101010;color:white;font-family:Arial,sans-serif}
+header{padding:25px 20px;background:#171717;border-bottom:1px solid #393020}
+.logo{font-size:27px;font-weight:900;color:#e9bd52}
+.sub{color:#aaa;font-size:13px;margin-top:5px}
+main{padding:20px;max-width:550px;margin:auto}
+.welcome{font-size:23px;font-weight:bold;margin:12px 0 20px}
+.card{background:#1b1b1b;border:1px solid #514326;border-radius:17px;padding:20px;margin-bottom:16px}
+.gold{color:#e9bd52}
+.balance{font-size:32px;font-weight:bold;margin-top:10px}
+button{border:0;border-radius:12px;padding:14px;background:#d8ad45;color:#171717;font-weight:bold;font-size:15px;cursor:pointer}
+.game{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.game button{min-width:90px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{background:#1b1b1b;border:1px solid #393020;border-radius:15px;padding:17px 12px}
+.tile strong{display:block;margin-bottom:7px}
+.tile p{font-size:12px;color:#aaa;margin:0}
+nav{position:sticky;bottom:0;background:#171717;border-top:1px solid #393020;display:flex;justify-content:space-around;padding:12px 3px}
+nav button{background:transparent;color:#ddd;padding:10px 5px;font-size:12px}
+nav button.active{color:#e9bd52}
+.section{display:none}
+.section.active{display:block}
+#message{color:#e9bd52;margin-top:12px;min-height:20px}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">M1K GAMES 🎮</div>
+ <div class="sub">ТВОЙ МИР РАЗВЛЕЧЕНИЙ</div>
+</header>
+<main>
+ <section id="home" class="section active">
+  <div class="welcome">Привет, игрок! 👋</div>
+  <div class="card">
+   <div class="gold">ТВОИ БАЛЛЫ M1K</div>
+   <div class="balance" id="balance">0 M1K</div>
+   <p style="color:#999;font-size:12px">Демо-баллы для бесплатных игр</p>
+  </div>
+  <div class="grid">
+   <div class="tile"><strong>🎮 Игры</strong><p>Играй и зарабатывай баллы</p></div>
+   <div class="tile"><strong>🎁 Бонус</strong><p>Ежедневная награда</p></div>
+   <div class="tile"><strong>🏆 Рейтинг</strong><p>Соревнуйся с игроками</p></div>
+   <div class="tile"><strong>👤 Профиль</strong><p>Твоя статистика</p></div>
+  </div>
+ </section>
+ <section id="games" class="section">
+  <h2 class="gold">🎮 Мини-игры</h2>
+  <div class="card game">
+   <div><strong>🪙 Кликер</strong><p style="color:#aaa">Нажимай и получай баллы</p></div>
+   <button onclick="play()">Играть</button>
+  </div>
+  <div class="card">
+   <h3>Нажми на монету!</h3>
+   <button style="width:100%;font-size:25px" onclick="play()">🪙</button>
+   <div id="message"></div>
+  </div>
+ </section>
+ <section id="bonus" class="section">
+  <h2 class="gold">🎁 Ежедневный бонус</h2>
+  <div class="card">
+   <h3>Подарок дня</h3>
+   <p style="color:#aaa">Заходи каждый день и забирай награду.</p>
+   <button onclick="bonus()">Получить +50 M1K</button>
+   <div id="bonusmsg"></div>
+  </div>
+ </section>
+ <section id="rating" class="section">
+  <h2 class="gold">🏆 Рейтинг</h2>
+  <div class="card">🥇 Рейтинг игроков появится после подключения базы данных.</div>
+ </section>
+ <section id="profile" class="section">
+  <h2 class="gold">👤 Профиль</h2>
+  <div class="card">
+   <p>Игрок: <span id="player">Гость</span></p>
+   <p>Баланс: <span id="profilebalance">0</span> M1K</p>
+   <p>Все баллы пока демонстрационные.</p>
+  </div>
+ </section>
+</main>
+<nav>
+ <button class="active" onclick="show('home',this)">🏠 Главная</button>
+ <button onclick="show('games',this)">🎮 Игры</button>
+ <button onclick="show('bonus',this)">🎁 Бонус</button>
+ <button onclick="show('rating',this)">🏆 Рейтинг</button>
+ <button onclick="show('profile',this)">👤 Профиль</button>
+</nav>
+<script>
+const tg=window.Telegram.WebApp;
+tg.ready();
+tg.expand();
+let points=Number(localStorage.getItem('m1k_points')||0);
+function update(){
+ document.getElementById('balance').textContent=points+' M1K';
+ document.getElementById('profilebalance').textContent=points;
+ localStorage.setItem('m1k_points',points);
+}
+function play(){
+ points++;
+ update();
+ document.getElementById('message').textContent='+1 M1K! Отлично!';
+}
+function bonus(){
+ const today=new Date().toDateString();
+ if(localStorage.getItem('m1k_bonus')===today){
+  document.getElementById('bonusmsg').textContent='Бонус уже получен сегодня!';
+  return;
+ }
+ points+=50;
+ localStorage.setItem('m1k_bonus',today);
+ update();
+ document.getElementById('bonusmsg').textContent='Получено +50 M1K! 🎉';
+}
+function show(id,btn){
+ document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+ document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+ btn.classList.add('active');
+}
+if(tg.initDataUnsafe?.user){
+ document.getElementById('player').textContent=tg.initDataUnsafe.user.first_name;
+}
+update();
+</script>
+</body>
+</html>
